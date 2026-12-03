@@ -30,7 +30,7 @@ Core engine (src/core/) is DOM-free and framework-free: it exports a Game class 
 - [x] 1. Scaffold project: npm init, install typescript/vite/node:test, add tsconfig and vite config, add npm scripts (dev, build, test)
 - [x] 2. Write core types and seeded RNG (src/core/types.ts, src/core/rng.ts) with unit tests for determinism
 - [x] 3. Implement procedural track generator (src/core/track.ts): seeded segments of ground, gaps, tokens, bugs, goal; unit test that seeds reproduce identical tracks
-- [ ] 4. Implement player physics and collision (src/core/player.ts): walk/jump/gravity, token collect, bug hit, gap fall; unit test physics steps
+- [x] 4. Implement player physics and collision (src/core/player.ts): walk/jump/gravity, token collect, bug hit, gap fall; unit test physics steps
 - [ ] 5. Implement rule-based planner (src/core/planner.ts): parses typed prompts into actions using only visible-window context; unit test parsing of '3 right, jump high' style commands
 - [ ] 6. Implement prompt-quality scorer (src/core/score.ts): grades specificity/timing/action-match per command and per run; unit test S/A/B/C grading
 - [ ] 7. Build Game class (src/core/game.ts): step loop, run state machine (menu/playing/dead/won), history of runs, seeded replay; unit test full run to win/lose
