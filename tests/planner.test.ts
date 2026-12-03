@@ -84,3 +84,21 @@ test('plan convenience wrapper parses and plans', () => {
   assert.ok(actions.some(a => a.type === 'right' && a.count === 3));
   assert.ok(actions.some(a => a.type === 'jump'));
 });
+
+test('parses repeated verbs in one segment ("right right jump")', () => {
+  const cmd = parsePrompt('right right jump');
+  assert.deepEqual(cmd.actions, [
+    { type: 'right', count: 2 },
+    { type: 'jump', count: 1 },
+  ]);
+});
+
+test('parses "jump high high" as high-jump', () => {
+  const cmd = parsePrompt('jump high high');
+  assert.deepEqual(cmd.actions, [{ type: 'high-jump', count: 1 }]);
+});
+
+test('count applies to first verb only ("3 right right")', () => {
+  const cmd = parsePrompt('3 right right');
+  assert.deepEqual(cmd.actions, [{ type: 'right', count: 4 }]);
+});

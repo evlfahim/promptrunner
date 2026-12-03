@@ -30,40 +30,60 @@ export function parsePrompt(raw: string): PromptCommand {
   const segments = text.split(/[,;]|\band\b/).map(s => s.trim()).filter(Boolean);
 
   for (const seg of segments) {
-    // Optional leading number
-    const m = seg.match(/^(\d+)\s+(.*)$/);
+    const tokens = seg.split(/\s+/).filter(Boolean);
     let count = 1;
-    let rest = seg;
-    if (m) {
-      count = Math.max(1, parseInt(m[1] ?? '1', 10));
-      rest = (m[2] ?? '').trim();
+    if (tokens[0] && /^\d+$/.test(tokens[0])) {
+      count = Math.max(1, parseInt(tokens.shift() as string, 10));
     }
-    // Match a verb (possibly multi-word)
-    let matched: ActionType | null = null;
-    // Try multi-word verbs first
-    for (const key of Object.keys(VERB_MAP)) {
-      if (key.includes(' ') && rest.startsWith(key)) {
-        matched = VERB_MAP[key] ?? null;
-        break;
+    let i = 0;
+    let first = true;
+    while (i < tokens.length) {
+      const t = tokens[i] as string;
+      // "high jump" / "big jump" as a unit
+      if ((t === 'high' || t === 'big') && tokens[i + 1] === 'jump') {
+        actions.push({ type: 'high-jump', count: first ? count : 1 });
+        first = false;
+        i += 2;
+        continue;
       }
-    }
-    // "jump high" / "jump big"
-    if (!matched && /^jump\s+(high|big)$/.test(rest)) matched = 'high-jump';
-    if (!matched) {
-      const firstWord = rest.split(/\s+/)[0];
-      if (firstWord && VERB_MAP[firstWord]) matched = VERB_MAP[firstWord] ?? null;
-    }
-    if (matched) {
-      actions.push({ type: matched, count });
+      if (t === 'jump') {
+        let j = i + 1;
+        let high = false;
+        while (j < tokens.length && (tokens[j] === 'high' || tokens[j] === 'big')) {
+          high = true;
+          j++;
+        }
+        actions.push({ type: high ? 'high-jump' : 'jump', count: first ? count : 1 });
+        first = false;
+        i = j;
+        continue;
+      }
+      const mapped = VERB_MAP[t];
+      if (mapped) {
+        actions.push({ type: mapped, count: first ? count : 1 });
+        first = false;
+        i++;
+        continue;
+      }
+      // stray modifier or unknown token: skip
+      i++;
     }
   }
 
+  // Merge consecutive actions of the same type (e.g. "right right" -> right x2)
+  const merged: Action[] = [];
+  for (const a of actions) {
+    const last = merged[merged.length - 1];
+    if (last && last.type === a.type) last.count += a.count;
+    else merged.push({ ...a });
+  }
+
   // Specificity: explicit verbs + numeric counts
-  const explicitVerbs = actions.length;
+  const explicitVerbs = merged.length;
   const numeric = (text.match(/\d+/g) || []).length;
   const specificity = Math.min(1, 0.35 * explicitVerbs + 0.15 * numeric);
 
-  return { raw, actions, specificity };
+  return { raw, actions: merged, specificity };
 }
 
 /**
