@@ -9,7 +9,7 @@ export interface TrackOptions {
   groundY?: number;
 }
 
-const DEFAULT_LENGTH = 2400;
+const DEFAULT_LENGTH = 4200;
 const DEFAULT_GROUND_Y = 0;
 
 /**
@@ -37,7 +37,7 @@ export function generateTrack(seed: string, opts: TrackOptions = {}): Track {
 
     // Maybe place a gap at the end of this segment
     if (rng.chance(0.45) && segEnd < length - 200) {
-      const gapWidth = rng.int(45, 95);
+      const gapWidth = rng.int(35, 60);
       const gapX = segEnd;
       gaps.push({ x: gapX, width: gapWidth });
       // Entities in the segment body (not in the gap)
@@ -68,7 +68,7 @@ function placeEntities(
   nextId: () => string,
 ): void {
   if (toX - fromX < 30) return;
-  const count = rng.int(0, 2);
+  const count = rng.int(0, 1);
   for (let i = 0; i < count; i++) {
     const ex = rng.int(Math.floor(fromX), Math.floor(toX));
     if (rng.chance(0.55)) {

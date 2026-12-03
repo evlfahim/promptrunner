@@ -14,10 +14,10 @@ export interface PhysicsConfig {
 }
 
 export const DEFAULT_PHYSICS: PhysicsConfig = {
-  gravity: 2200,
-  walkSpeed: 170,
-  jumpVel: -780,
-  highJumpVel: -1050,
+  gravity: 2000,
+  walkSpeed: 120,
+  jumpVel: -1100,
+  highJumpVel: -1500,
   dt: 1 / 60,
   fallLimit: 160,
   tokenRadius: 30,
