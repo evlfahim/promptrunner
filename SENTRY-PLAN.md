@@ -35,7 +35,7 @@ Core engine (src/core/) is DOM-free and framework-free: it exports a Game class 
 - [x] 6. Implement prompt-quality scorer (src/core/score.ts): grades specificity/timing/action-match per command and per run; unit test S/A/B/C grading
 - [x] 7. Build Game class (src/core/game.ts): step loop, run state machine (menu/playing/dead/won), history of runs, seeded replay; unit test full run to win/lose
 - [x] 8. Build browser shell (src/ui/): canvas renderer, prompt input box, HUD with score/grade, run history panel; wire to core via thin adapter
-- [ ] 9. Add optional LLM planner adapter (src/core/llm.ts): fetch to a local endpoint with graceful fallback to rule-based planner; unit test fallback path
+- [x] 9. Add optional LLM planner adapter (src/core/llm.ts): fetch to a local endpoint with graceful fallback to rule-based planner; unit test fallback path
 - [ ] 10. Add keyboard fallback and accessibility controls (arrows/WASD, Enter to submit prompt, R to restart); verify in browser
 - [ ] 11. Add run history persistence (localStorage) and replay view showing prompts, grades and deaths
 - [ ] 12. Write README: how to run locally (npm install && npm run dev), how to play, how to run tests, and how to turn the core into a plugin (npm package / browser extension)
