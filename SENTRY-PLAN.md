@@ -40,6 +40,6 @@ Core engine (src/core/) is DOM-free and framework-free: it exports a Game class 
 - [x] 11. Add run history persistence (localStorage) and replay view showing prompts, grades and deaths
 - [x] 12. Write README: how to run locally (npm install && npm run dev), how to play, how to run tests, and how to turn the core into a plugin (npm package / browser extension)
 - [x] 13. Lengthen the track or slow the walk speed / tune difficulty so typical runs reach the goal (or collect more tokens)
-- [ ] 14. Make keyboard controls work while the prompt input is focused (e.g., blur-on-move or handle arrows/WASD in the input handler)
+- [x] 14. Make keyboard controls work while the prompt input is focused (e.g., blur-on-move or handle arrows/WASD in the input handler)
 - [ ] 15. Fix parsePrompt to handle repeated verbs in one segment ('right right jump') and 'jump high high'
 - [ ] 16. Cache gradeRun/score per state access and render history only on change

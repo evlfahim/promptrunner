@@ -33,7 +33,7 @@ app.innerHTML = `
         <button id="submit-btn" aria-label="Send prompt">Send</button>
       </div>
       <div class="log" id="log" aria-label="Prompt log"></div>
-      <div class="hint">Enter = submit · Arrows / WASD = move · Space = jump · Shift+Space = high jump · R = restart · N = new run</div>
+      <div class="hint">Enter = submit · Arrows = move (blur input) · Shift+Space = high jump · WASD / Space = move when input not focused · R = restart · N = new run</div>
       <div class="sr-only" aria-live="polite" id="sr-status"></div>
     </div>
     <aside class="panel">
@@ -262,7 +262,29 @@ document.getElementById('restart-btn')?.addEventListener('click', () => game.res
 document.getElementById('new-btn')?.addEventListener('click', () => game.newRun());
 
 input.addEventListener('keydown', (ev) => {
-  if (ev.key === 'Enter') { ev.preventDefault(); submit(); }
+  if (ev.key === 'Enter') { ev.preventDefault(); submit(); return; }
+  // Movement keys while typing: blur the input and act, so arrows/WASD work
+  // without stealing letters used in prompts (plain space still types a space).
+  const k = ev.key;
+  const isArrow = k === 'ArrowRight' || k === 'ArrowUp' || k === 'ArrowDown';
+  const isHighJump = (k === ' ' || k === 'ArrowUp') && ev.shiftKey;
+  if (isHighJump) {
+    ev.preventDefault();
+    input.blur();
+    if (game.state.status === 'menu') game.start();
+    game.keyboardAction('high-jump');
+    return;
+  }
+  if (isArrow) {
+    ev.preventDefault();
+    input.blur();
+    if (game.state.status === 'menu') game.start();
+    if (k === 'ArrowRight') game.keyboardAction('right');
+    else if (k === 'ArrowUp') game.keyboardAction('jump');
+    else game.keyboardAction('wait');
+    return;
+  }
+  if (k === 'Escape') { input.blur(); }
 });
 
 function keyboardFallback(ev: KeyboardEvent): boolean {
