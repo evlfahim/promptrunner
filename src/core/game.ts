@@ -33,6 +33,7 @@ export class Game {
   private storage?: StorageLike;
   private collectedIds = new Set<string>();
   private runId: string;
+  private gradeCache: { prompts: PromptLogEntry[]; result: ReturnType<typeof gradeRun> } | null = null;
 
   constructor(opts: GameOptions = {}) {
     this.seed = opts.seed ?? 'prompt-runner';
@@ -46,18 +47,25 @@ export class Game {
     this.runId = `${this.seed}-${Date.now()}`;
   }
 
+  private runScore(): ReturnType<typeof gradeRun> {
+    if (this.gradeCache && this.gradeCache.prompts === this.prompts) return this.gradeCache.result;
+    const result = gradeRun(this.prompts);
+    this.gradeCache = { prompts: this.prompts, result };
+    return result;
+  }
+
   get state(): GameState {
-    const grade = gradeRun(this.prompts).grade;
+    const runScore = this.runScore();
     return {
       status: this.status,
       seed: this.seed,
       track: this.track,
       player: { ...this.player },
       step: this.stepCount,
-      score: gradeRun(this.prompts).score,
+      score: runScore.score,
       tokensCollected: this.tokensCollected,
       prompts: [...this.prompts],
-      grade,
+      grade: runScore.grade,
     };
   }
 
@@ -84,6 +92,7 @@ export class Game {
     this.prompts = [];
     this.queue = [];
     this.collectedIds = new Set();
+    this.gradeCache = null;
     this.runId = `${this.seed}-${Date.now()}`;
   }
 
@@ -113,6 +122,7 @@ export class Game {
     const cs = scoreCommand(command, window, planned);
     const entry = toLogEntry(raw, this.stepCount, cs);
     this.prompts.push(entry);
+    this.gradeCache = null;
     this.queue.push(...planned);
     return entry;
   }
@@ -169,7 +179,7 @@ export class Game {
 
   private finishRun(status: 'dead' | 'won'): void {
     this.status = status;
-    const runScore = gradeRun(this.prompts);
+    const runScore = this.runScore();
     const record: RunRecord = {
       id: this.runId,
       seed: this.seed,

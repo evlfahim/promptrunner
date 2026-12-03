@@ -187,8 +187,17 @@ function renderLog(state: GameState): void {
 }
 
 let selectedRunId: string | null = null;
+let lastHistoryKey = '';
+let lastReplayKey = '';
+
+function historyKey(runs: RunRecord[]): string {
+  return runs.map(r => `${r.id}:${r.status}:${r.score}:${r.grade}:${r.prompts.length}`).join('|');
+}
 
 function renderHistory(runs: RunRecord[]): void {
+  const key = historyKey(runs);
+  if (key === lastHistoryKey) return;
+  lastHistoryKey = key;
   historyEl.innerHTML = runs.length
     ? runs.map(r => `
         <div class="run" data-id="${escapeHtml(r.id)}" role="button" tabindex="0" aria-label="Replay run ${escapeHtml(r.seed)}">
@@ -210,6 +219,9 @@ function renderHistory(runs: RunRecord[]): void {
 
 function renderReplay(runs: RunRecord[]): void {
   const r = runs.find(x => x.id === selectedRunId);
+  const key = r ? `${r.id}:${r.prompts.length}:${r.status}` : 'none';
+  if (key === lastReplayKey) return;
+  lastReplayKey = key;
   if (!r) { replayEl.innerHTML = '<div class="hint">Select a run to view its prompts.</div>'; return; }
   const death = r.status === 'dead' ? 'died' : 'reached goal';
   replayEl.innerHTML = `
