@@ -190,4 +190,10 @@ export class Game {
   newRun(seed?: string): void {
     this.start(seed ?? `run-${Date.now().toString(36)}`);
   }
+
+  /** Keyboard fallback: enqueue a single action directly (no prompt parsing). */
+  keyboardAction(type: 'right' | 'jump' | 'high-jump' | 'wait'): void {
+    if (this.status !== 'playing') return;
+    this.queue.push({ type, count: 1 });
+  }
 }

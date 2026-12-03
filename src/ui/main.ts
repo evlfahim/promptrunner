@@ -12,6 +12,7 @@ const app = document.getElementById('app');
 if (!app) throw new Error('#app missing');
 
 app.innerHTML = `
+  <a class="skip-link" href="#game-canvas">Skip to game</a>
   <header>
     <div>
       <h1>PROMPT RUNNER</h1>
@@ -22,24 +23,25 @@ app.innerHTML = `
   <div class="layout">
     <div class="panel">
       <div class="canvas-wrap">
-        <canvas id="game-canvas" width="${VIEW_W}" height="${VIEW_H}"></canvas>
+        <canvas id="game-canvas" width="${VIEW_W}" height="${VIEW_H}" role="img" aria-label="Game track: player, tokens, bugs, gaps and goal"></canvas>
         <div class="overlay" id="overlay"></div>
       </div>
       <div class="hud" id="hud"></div>
       <div class="prompt-row">
         <input id="prompt-input" type="text" autocomplete="off" spellcheck="false"
                placeholder="Type a prompt… e.g. '3 right, jump high'" aria-label="Prompt input" />
-        <button id="submit-btn">Send</button>
+        <button id="submit-btn" aria-label="Send prompt">Send</button>
       </div>
       <div class="log" id="log" aria-label="Prompt log"></div>
-      <div class="hint">Enter = submit · Arrow keys / WASD = keyboard fallback · R = restart · N = new run</div>
+      <div class="hint">Enter = submit · Arrows / WASD = move · Space = jump · Shift+Space = high jump · R = restart · N = new run</div>
+      <div class="sr-only" aria-live="polite" id="sr-status"></div>
     </div>
     <aside class="panel">
       <h2 style="font-size:0.9rem;margin:0 0 8px">RUN HISTORY</h2>
       <div class="history" id="history"></div>
       <div style="display:flex;gap:8px;margin-top:10px">
-        <button class="secondary" id="restart-btn">Restart</button>
-        <button class="secondary" id="new-btn">New run</button>
+        <button class="secondary" id="restart-btn" aria-label="Restart run">Restart</button>
+        <button class="secondary" id="new-btn" aria-label="Start new run">New run</button>
       </div>
     </aside>
   </div>
@@ -236,12 +238,42 @@ input.addEventListener('keydown', (ev) => {
   if (ev.key === 'Enter') { ev.preventDefault(); submit(); }
 });
 
+function keyboardFallback(ev: KeyboardEvent): boolean {
+  const k = ev.key;
+  if (k === 'ArrowRight' || k === 'd' || k === 'D') { game.keyboardAction('right'); return true; }
+  if (k === 'ArrowUp' || k === 'w' || k === 'W' || k === ' ') { game.keyboardAction('jump'); return true; }
+  if (k === 'ArrowDown' || k === 's' || k === 'S') { game.keyboardAction('wait'); return true; }
+  if (k === 'Shift') return false;
+  return false;
+}
+
 window.addEventListener('keydown', (ev) => {
-  if (document.activeElement === input) return;
-  if (ev.key === 'r' || ev.key === 'R') game.restart();
-  else if (ev.key === 'n' || ev.key === 'N') game.newRun();
-  else if (ev.key === 'Enter') { input.focus(); }
+  const inInput = document.activeElement === input;
+  if (inInput) return;
+  if (ev.key === 'r' || ev.key === 'R') { game.restart(); return; }
+  if (ev.key === 'n' || ev.key === 'N') { game.newRun(); return; }
+  if (ev.key === 'Enter') { input.focus(); return; }
+  // high jump: Shift+Space or Shift+ArrowUp
+  if ((ev.key === ' ' || ev.key === 'ArrowUp' || ev.key === 'w' || ev.key === 'W') && ev.shiftKey) {
+    ev.preventDefault();
+    if (game.state.status === 'menu') game.start();
+    game.keyboardAction('high-jump');
+    return;
+  }
+  if (keyboardFallback(ev)) {
+    ev.preventDefault();
+    if (game.state.status === 'menu') game.start();
+  }
 });
+
+// Visually-hidden live region for screen readers
+let lastSr = '';
+function updateSrStatus(state: GameState): void {
+  const el = document.getElementById('sr-status');
+  if (!el) return;
+  const msg = `${state.status}. Score ${state.score.toFixed(2)}, grade ${state.grade}, ${state.tokensCollected} tokens, distance ${Math.round(Math.max(0, state.player.x - 40))}px.`;
+  if (msg !== lastSr) { el.textContent = msg; lastSr = msg; }
+}
 
 // ---------- main loop ----------
 
@@ -263,6 +295,7 @@ function frame(now: number): void {
   renderLog(state);
   renderHistory(game.historyList);
   renderOverlay(state);
+  updateSrStatus(state);
   requestAnimationFrame(frame);
 }
 
