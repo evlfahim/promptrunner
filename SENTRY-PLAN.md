@@ -27,7 +27,7 @@ TypeScript + Vite, plain HTML5 canvas, zero runtime dependencies (rule-based pla
 Core engine (src/core/) is DOM-free and framework-free: it exports a Game class with step(input) and state, so it can be wrapped as a browser extension, a VS Code webview, or an npm package; the browser shell (src/ui/) is a thin adapter.
 
 ## Steps
-- [ ] 1. Scaffold project: npm init, install typescript/vite/node:test, add tsconfig and vite config, add npm scripts (dev, build, test)
+- [x] 1. Scaffold project: npm init, install typescript/vite/node:test, add tsconfig and vite config, add npm scripts (dev, build, test)
 - [ ] 2. Write core types and seeded RNG (src/core/types.ts, src/core/rng.ts) with unit tests for determinism
 - [ ] 3. Implement procedural track generator (src/core/track.ts): seeded segments of ground, gaps, tokens, bugs, goal; unit test that seeds reproduce identical tracks
 - [ ] 4. Implement player physics and collision (src/core/player.ts): walk/jump/gravity, token collect, bug hit, gap fall; unit test physics steps
