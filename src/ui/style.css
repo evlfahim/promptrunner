@@ -215,3 +215,10 @@ button:focus-visible, #prompt-input:focus-visible, a:focus-visible, canvas:focus
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
 }
+
+.replay { margin-top: 12px; border-top: 1px solid var(--panel-border, #2a3550); padding-top: 10px; }
+.replay .meta { color: var(--muted); font-size: 0.72rem; margin-bottom: 6px; }
+.replay-prompts { max-height: 180px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
+.history .run { cursor: pointer; }
+.history .run:hover, .history .run:focus-visible { border-color: var(--accent, #5eead4); outline: none; }
+.history .run[aria-selected='true'] { border-color: var(--accent, #5eead4); }

@@ -7,12 +7,14 @@ import { scoreCommand, gradeRun, toLogEntry } from './score.ts';
 import type {
   Action, GameState, PromptLogEntry, RunRecord, Track, VisibleWindow, Grade,
 } from './types.ts';
+import { loadHistory, saveHistory, clearHistory, type StorageLike } from './persistence.ts';
 
 export interface GameOptions {
   seed?: string;
   lookAhead?: number;
   physics?: PhysicsConfig;
   maxHistory?: number;
+  storage?: StorageLike;
 }
 
 export class Game {
@@ -28,6 +30,7 @@ export class Game {
   private lookAhead: number;
   private physics: PhysicsConfig;
   private maxHistory: number;
+  private storage?: StorageLike;
   private collectedIds = new Set<string>();
   private runId: string;
 
@@ -36,6 +39,8 @@ export class Game {
     this.lookAhead = opts.lookAhead ?? 260;
     this.physics = opts.physics ?? DEFAULT_PHYSICS;
     this.maxHistory = opts.maxHistory ?? 20;
+    this.storage = opts.storage;
+    if (this.storage) this.history = loadHistory(this.storage, undefined, this.maxHistory);
     this.track = generateTrack(this.seed);
     this.player = createPlayer(40, this.track.groundY);
     this.runId = `${this.seed}-${Date.now()}`;
@@ -179,6 +184,7 @@ export class Game {
     };
     this.history.unshift(record);
     if (this.history.length > this.maxHistory) this.history.length = this.maxHistory;
+    if (this.storage) saveHistory(this.storage, this.history, undefined, this.maxHistory);
   }
 
   /** Restart the current run with the same seed. */
@@ -189,6 +195,12 @@ export class Game {
   /** Start a fresh run with a new random-ish seed. */
   newRun(seed?: string): void {
     this.start(seed ?? `run-${Date.now().toString(36)}`);
+  }
+
+  /** Clear persisted + in-memory history. */
+  clearHistory(): void {
+    this.history = [];
+    if (this.storage) clearHistory(this.storage);
   }
 
   /** Keyboard fallback: enqueue a single action directly (no prompt parsing). */

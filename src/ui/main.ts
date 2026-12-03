@@ -39,6 +39,7 @@ app.innerHTML = `
     <aside class="panel">
       <h2 style="font-size:0.9rem;margin:0 0 8px">RUN HISTORY</h2>
       <div class="history" id="history"></div>
+      <div class="replay" id="replay"></div>
       <div style="display:flex;gap:8px;margin-top:10px">
         <button class="secondary" id="restart-btn" aria-label="Restart run">Restart</button>
         <button class="secondary" id="new-btn" aria-label="Start new run">New run</button>
@@ -54,10 +55,11 @@ const overlay = document.getElementById('overlay') as HTMLDivElement;
 const hud = document.getElementById('hud') as HTMLDivElement;
 const logEl = document.getElementById('log') as HTMLDivElement;
 const historyEl = document.getElementById('history') as HTMLDivElement;
+const replayEl = document.getElementById('replay') as HTMLDivElement;
 const input = document.getElementById('prompt-input') as HTMLInputElement;
 const seedLabel = document.getElementById('seed-label') as HTMLDivElement;
 
-const game = new Game({ seed: new URLSearchParams(location.search).get('seed') ?? undefined });
+const game = new Game({ seed: new URLSearchParams(location.search).get('seed') ?? undefined, storage: typeof localStorage !== 'undefined' ? localStorage : undefined });
 
 // ---------- rendering ----------
 
@@ -184,10 +186,12 @@ function renderLog(state: GameState): void {
     : '<div class="hint">No prompts yet — type one above.</div>';
 }
 
+let selectedRunId: string | null = null;
+
 function renderHistory(runs: RunRecord[]): void {
   historyEl.innerHTML = runs.length
     ? runs.map(r => `
-        <div class="run">
+        <div class="run" data-id="${escapeHtml(r.id)}" role="button" tabindex="0" aria-label="Replay run ${escapeHtml(r.seed)}">
           <div class="top">
             <span class="${gradeClass(r.grade)}"><b>${r.grade}</b> ${r.score.toFixed(2)}</span>
             <span>${r.status === 'won' ? '🏆' : '💀'}</span>
@@ -195,6 +199,29 @@ function renderHistory(runs: RunRecord[]): void {
           <div class="meta">seed ${escapeHtml(r.seed)} · ${Math.round(r.distance)}px · ${r.tokensCollected} tokens · ${r.prompts.length} prompts</div>
         </div>`).join('')
     : '<div class="hint">No runs yet.</div>';
+  historyEl.querySelectorAll<HTMLElement>('.run').forEach(el => {
+    const id = el.dataset.id!;
+    const pick = () => { selectedRunId = id; renderReplay(runs); };
+    el.addEventListener('click', pick);
+    el.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); pick(); } });
+  });
+  renderReplay(runs);
+}
+
+function renderReplay(runs: RunRecord[]): void {
+  const r = runs.find(x => x.id === selectedRunId);
+  if (!r) { replayEl.innerHTML = '<div class="hint">Select a run to view its prompts.</div>'; return; }
+  const death = r.status === 'dead' ? 'died' : 'reached goal';
+  replayEl.innerHTML = `
+    <h3 style="font-size:0.8rem;margin:0 0 6px">REPLAY · ${escapeHtml(r.seed)}</h3>
+    <div class="meta">${r.status === 'won' ? '🏆 won' : '💀 dead'} · ${death} · ${Math.round(r.distance)}px · ${r.steps} steps</div>
+    <div class="replay-prompts">
+      ${r.prompts.length ? r.prompts.map(p => `
+        <div class="entry"><span>"${escapeHtml(p.raw)}"</span><span class="${gradeClass(p.grade)}">${p.grade} · ${p.score.toFixed(2)}</span></div>`).join('')
+        : '<div class="hint">No prompts recorded.</div>'}
+    </div>
+    <button class="secondary" id="replay-btn" style="margin-top:8px">Replay this seed</button>`;
+  document.getElementById('replay-btn')?.addEventListener('click', () => { game.replay(r.seed); });
 }
 
 function renderOverlay(state: GameState): void {
