@@ -38,4 +38,4 @@ Core engine (src/core/) is DOM-free and framework-free: it exports a Game class 
 - [x] 9. Add optional LLM planner adapter (src/core/llm.ts): fetch to a local endpoint with graceful fallback to rule-based planner; unit test fallback path
 - [x] 10. Add keyboard fallback and accessibility controls (arrows/WASD, Enter to submit prompt, R to restart); verify in browser
 - [x] 11. Add run history persistence (localStorage) and replay view showing prompts, grades and deaths
-- [ ] 12. Write README: how to run locally (npm install && npm run dev), how to play, how to run tests, and how to turn the core into a plugin (npm package / browser extension)
+- [x] 12. Write README: how to run locally (npm install && npm run dev), how to play, how to run tests, and how to turn the core into a plugin (npm package / browser extension)
